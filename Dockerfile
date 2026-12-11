@@ -46,9 +46,15 @@ CMD ["./dev-entrypoint.sh"]
 # Production stage
 FROM defradigital/dotnetcore:$PARENT_VERSION AS production
 ARG PARENT_VERSION
+ARG BUILD_VERSION=unversioned
+ARG VCS_REF=unknown
+ARG BUILD_DATE=unknown
 
-# Label the production image with the parent image it extends.
+# Label the production image with the parent image it extends and its build identity.
 LABEL uk.gov.defra.parent-image=defradigital/dotnetcore-development:${PARENT_VERSION} \
+      org.opencontainers.image.version="${BUILD_VERSION}" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
       org.opencontainers.image.title="defra-people-api" \
       org.opencontainers.image.description="Defra People API - Microsoft Graph user lookup service" \
       org.opencontainers.image.vendor="DEFRA"
