@@ -15,11 +15,11 @@ What was run, with what result, and what was not.
 
 | Check | Command | Result |
 |---|---|---|
-| Build | `dotnet build defra-people-api.sln -c Release` | Succeeded: 0 errors, 4 warnings. All four are NU1903 for `Microsoft.Bcl.Cryptography` 10.0.2 (advisory GHSA-jhxf-6qff-p2jg) |
-| Unit tests | `dotnet test defra-people-api.sln -c Release --no-build` | 42 total: 36 passed, 0 failed, 6 skipped (2 s) |
+| Build | `dotnet build defra-people-api.sln -c Release` | Succeeded: 0 errors, 0 warnings. Before the fix there were 4 NU1903 warnings for `Microsoft.Bcl.Cryptography` 10.0.2; it is now pinned to 10.0.16 and `dotnet list package --include-transitive --vulnerable` reports none |
+| Unit tests | `dotnet test defra-people-api.sln -c Release --no-build` | 49 total: 49 passed, 0 failed, 0 skipped (2 s) |
 | Container image | `docker build --target production -t defra-people-api:<version> --build-arg BUILD_VERSION=<version> --build-arg VCS_REF=$(git rev-parse HEAD) --build-arg BUILD_DATE=$(Get-Date -AsUTC -Format s)Z -f Dockerfile .` | **Not completed.** The build stopped at `dotnet restore` inside the container with NU1301 (SSL handshake failure reaching `api.nuget.org`) on two attempts. The Dockerfile maps the three build arguments to `org.opencontainers.image.version`, `revision` and `created`. That label syntax was checked on a minimal image and produced the expected three labels; the full image was not built |
 
-Skipped tests: 6, in `EndpointsTests`, `GetEndpointsTests`, `PostEndpointsTests` and `HealthCheckEndpointsTests`. Each is marked "WebApplication cannot be mocked as it's a sealed class". They cannot run in the container either. The routes they name are exercised for real by smoke tests S1 to S6.
+Skipped tests: none. Six placeholder tests that mocked the sealed `WebApplication` were replaced by 12 in-memory endpoint tests (`EndpointRoutingTests.cs`, `WebApplicationFactory<Program>`). The routes are also exercised for real by smoke tests S1 to S6.
 
 ## Smoke tests (criteria 4 and 5)
 

@@ -187,7 +187,7 @@ The Bicep commands (`what-if` and `create` for foundation, then application) are
   wrongly behind the ingress.
 - Whether `KeyVault__Uri` is needed: `app.bicep` does not set it, and the application's own Key Vault loading
   uses `DefaultAzureCredential` without a client ID.
-- A working deploy pipeline (L5), the `Microsoft.Bcl.Cryptography` advisory (L2) and the six skipped unit tests (L3).
+- A working deploy pipeline (L5).
 - Multi-instance cache behaviour and the retention and classification of the audit log content.
 
 ## Platform references

@@ -137,11 +137,16 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
-// Swagger defaults to Development only; set Swagger:Enabled=true to expose it in other environments.
+// Swagger defaults to Development only; set Swagger:Enabled=true to serve the OpenAPI document in other environments.
+// The Swagger UI is third-party generated content that has not been assessed for accessibility, so it is only
+// served in Development, whatever Swagger:Enabled says.
 if (app.Configuration.GetValue("Swagger:Enabled", app.Environment.IsDevelopment()))
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwaggerUI();
+    }
 }
 
 var loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
@@ -169,3 +174,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.Run();
+
+// Exposes the entry point to the integration tests (WebApplicationFactory<Program>).
+public partial class Program { }

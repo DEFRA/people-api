@@ -117,17 +117,20 @@ to know before adding a setting:
   `ApplicationInsights:ConnectionString`. No connection string means no telemetry and no error. A
   `Telemetry:ManagedIdentityClientId` that is blank, not a GUID, or set without a connection string stops startup.
 - `Cors:AllowedOrigins` empty means the `ConfiguredOrigins` policy allows nothing.
-- `Swagger:Enabled` defaults to Development-only. The Swagger middleware is registered ahead of authentication in
-  `Program.cs`.
+- `Swagger:Enabled` defaults to Development-only. Outside Development it serves only the OpenAPI JSON; the Swagger UI
+  is served only in Development (it is third-party content not assessed for accessibility). The Swagger middleware is
+  registered ahead of authentication in `Program.cs`.
 - Add new settings as environment variables and validate them at startup, as the role and telemetry settings do.
 
 ## Tests and verification boundaries
 
 - **Run:** `dotnet test defra-people-api.sln -c Release` (the pipeline runs the same projects with coverage).
   The tests use xUnit and Moq, with no real Graph, Entra, Key Vault or Application Insights.
-- **Last recorded result:** 42 tests, 36 passed, 6 skipped. The six skipped tests mock the sealed `WebApplication`
-  and cannot run as written (known limitation L3); the routes are covered by the smoke tests in
-  [validation.md](./handover/validation.md#smoke-tests-criteria-4-and-5).
+- **Last recorded result:** 49 tests, 49 passed, 0 skipped. `Endpoints\EndpointRoutingTests.cs` starts the real app
+  in memory with `WebApplicationFactory<Program>` (`PeopleApiFactory`), a test sign-in scheme that reads roles from
+  an `X-Test-Roles` header, and mocked Graph and cache. It covers anonymous, 401, 403, 400 and 200 paths for the
+  root, health, get-by-SID, dump-cache and purge-cache routes (L3, closed). `Program` is exposed to the tests with
+  `public partial class Program { }`. The by-mail-nickname and by-SAM-account routes are not covered.
 - **Infrastructure checks:** `infra/Test-Templates.ps1` compiles the Bicep and runs negative tests; it does not log in
   to Azure (see [infra/README.md](../infra/README.md#local-checks)).
 - **Not covered by tests or verification:** a real user lookup (all three kinds, with and without `X-GetManager`),
@@ -151,9 +154,9 @@ to know before adding a setting:
   it is probed.
 - **`Grant-PeopleApiRole.ps1` only accepts `People.Read` and `People.Admin`** (`ValidateSet`). If an environment uses
   other role values, edit the script's `ValidateSet`.
-- **Documentation fixes still open (L6):** the README says the development stage "restores, tests and publishes",
-  but the `Dockerfile` does not run tests, and the README ends with a stray `# This is Test` line.
-- **Dependencies.** `Microsoft.Bcl.Cryptography` 10.0.2 carries advisory GHSA-jhxf-6qff-p2jg (NU1903, L2).
+- **Documentation (L6, fixed):** the README now says the development stage restores and publishes but does not run the
+  tests, and the stray `# This is Test` line is removed.
+- **Dependencies.** The `Microsoft.Bcl.Cryptography` advisory (GHSA-jhxf-6qff-p2jg, NU1903) is fixed by a direct reference to 10.0.16 (L2, closed).
 - **Image build.** The `Dockerfile` has not been built end to end (L1); the `production` stage is the last stage and
   therefore the default target.
 - **Pipeline.** `azure-pipelines.yaml` builds, tests and zip-publishes; the `DeployToNonProd` and `DeployToProd` stages only

@@ -17,7 +17,7 @@ All settings can be supplied as environment variables, using `__` instead of `:`
 | `ApplicationInsights:ConnectionString` or `APPLICATIONINSIGHTS_CONNECTION_STRING` | Enables Application Insights telemetry. Registration is a no-op (not a startup failure) when absent - see `Services/ApplicationInsightsRegistration.cs` | empty (telemetry off) |
 | `Telemetry:ManagedIdentityClientId` | Optional: authenticates Application Insights ingestion with this user-assigned managed identity instead of connection-string-only (local) authentication. Requires an Application Insights connection string to also be set | empty |
 | `Cors:AllowedOrigins` | Array of allowed browser origins | empty (CORS denied by default) |
-| `Swagger:Enabled` | Expose `/swagger` outside Development | `false` outside Development |
+| `Swagger:Enabled` | Serve the OpenAPI JSON outside Development (the Swagger UI is Development-only) | `false` outside Development |
 
 ### Managed identity for Microsoft Graph
 
@@ -51,7 +51,7 @@ These back container/orchestrator liveness and readiness probes (Azure Container
 
 ## API documentation
 
-`/swagger` is enabled by default in Development; set `Swagger:Enabled=true` to expose it elsewhere (for example a non-production environment only - avoid enabling it in Production).
+`/swagger` (the UI) is served only in Development. Set `Swagger:Enabled=true` to serve just the OpenAPI JSON document (behind authentication) in another environment; the UI stays off because it has not been assessed for accessibility.
 
 ## Containerisation
 

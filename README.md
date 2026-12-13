@@ -92,7 +92,7 @@ The API will be available at `https://localhost:7068` by default.
 
 ### API Documentation
 
-Swagger/OpenAPI UI is available at `/swagger`, enabled by default in the Development environment. Set `Swagger:Enabled=true` to expose it in another environment (avoid enabling it in Production).
+Swagger/OpenAPI UI is available at `/swagger` in the Development environment only. Set `Swagger:Enabled=true` to serve just the OpenAPI JSON document in another environment (behind authentication); the UI is never served outside Development.
 
 ## Authentication
 
@@ -111,7 +111,7 @@ By default the Graph client uses `GraphApi:ClientId`/`ClientSecret`/`TenantId` (
 
 The multi-stage [Dockerfile](./Dockerfile) follows the Defra .NET container standard
 ([defra-docker-dotnetcore](https://github.com/DEFRA/defra-docker-dotnetcore)): a `development`
-stage (`defradigital/dotnetcore-development`) restores, tests and publishes the app; a
+stage (`defradigital/dotnetcore-development`) restores and publishes the app (it restores the test project but does not run the tests; run them with `dotnet test`); a
 `production` stage (`defradigital/dotnetcore`) runs it as the non-root `dotnet` user with write
 permissions removed.
 
@@ -123,5 +123,4 @@ docker run -p 8080:8080 defra-people-api
 ```
 
 See [docs/Operations-Notes.md](docs/Operations-Notes.md) for the full configuration reference, health checks, and known limitations, and [docs/Consumer-Handoff.md](docs/Consumer-Handoff.md) for the consumer-facing contract summary.
-# This is Test
 
